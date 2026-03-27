@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ATT – Automated Timetable System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   CSS RESET & VARIABLES
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+:root {
+  --bg:        #0d0f14;
+  --bg2:       #141720;
+  --bg3:       #1c202c;
+  --border:    #2a2f3d;
+  --accent:    #4f8ef7;
+  --accent2:   #7c5cfc;
+  --success:   #3ecf8e;
+  --warn:      #f7a94f;
+  --danger:    #f75f5f;
+  --text:      #e8eaf0;
+  --muted:     #6b7280;
+  --card:      #181c27;
+  --radius:    12px;
+  --radius-lg: 20px;
+  --shadow:    0 4px 32px rgba(0,0,0,.45);
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --transition: .22s cubic-bezier(.4,0,.2,1);
+}
+ 
+html { font-size: 16px; scroll-behavior: smooth; }
+ 
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+ 
+/* ============================================================
+   UTILITY
+   ============================================================ */
+.hidden { display: none !important; }
+.page   { display: none; min-height: 100vh; }
+.page.active { display: flex; }
+ 
+h1,h2,h3,h4 { font-family: var(--font-head); }
+ 
+input, select, textarea {
+  font-family: var(--font-body);
+  background: var(--bg3);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: .65rem 1rem;
+  font-size: .95rem;
+  width: 100%;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  outline: none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(79,142,247,.18);
+}
+input::placeholder { color: var(--muted); }
+select option { background: var(--bg3); }
+ 
+label {
+  display: block;
+  font-size: .82rem;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: .35rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+ 
+.form-group { margin-bottom: 1.25rem; }
+ 
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .7rem 1.6rem;
+  border-radius: var(--radius);
+  font-family: var(--font-head);
+  font-size: .95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(79,142,247,.35);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(79,142,247,.5);
+}
+.btn-outline {
+  background: transparent;
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+}
+.btn-outline:hover {
+  background: rgba(79,142,247,.1);
+}
+.btn-success {
+  background: var(--success);
+  color: #000;
+}
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+.btn-sm { padding: .45rem 1rem; font-size: .82rem; }
+ 
+/* Cards */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  box-shadow: var(--shadow);
+}
+ 
+/* Section heading */
+.section-title {
+  font-family: var(--font-head);
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 1.25rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+.section-title span.dot {
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: inline-block;
+}
+ 
+/* Dynamic sub-cards */
+.sub-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem 1.4rem;
+  margin-bottom: 1rem;
+  position: relative;
+  animation: fadeIn .25s ease;
+}
+.sub-card .remove-btn {
+  position: absolute;
+  top: .75rem; right: .75rem;
+  background: rgba(247,95,95,.15);
+  border: none;
+  color: var(--danger);
+  border-radius: 6px;
+  padding: .25rem .55rem;
+  font-size: .8rem;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+.sub-card .remove-btn:hover { background: rgba(247,95,95,.35); }
+ 
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+ 
+/* Badge */
+.badge {
+  display: inline-block;
+  padding: .2rem .65rem;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 600;
+}
+.badge-accent  { background: rgba(79,142,247,.2); color: var(--accent); }
+.badge-success { background: rgba(62,207,142,.2); color: var(--success); }
+.badge-warn    { background: rgba(247,169,79,.2);  color: var(--warn); }
+.badge-muted   { background: var(--bg3); color: var(--muted); }
+ 
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+ 
+/* ============================================================
+   PAGE 1 – WELCOME
+   ============================================================ */
+#page-welcome {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+ 
+/* Animated grid background */
+#page-welcome::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(79,142,247,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,142,247,.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: gridMove 18s linear infinite;
+}
+@keyframes gridMove {
+  0%   { background-position: 0 0; }
+  100% { background-position: 40px 40px; }
+}
+ 
+/* Glowing blobs */
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: .18;
+  animation: blobPulse 7s ease-in-out infinite;
+}
+.blob-1 {
+  width: 500px; height: 500px;
+  background: var(--accent2);
+  top: -150px; right: -100px;
+  animation-delay: 0s;
+}
+.blob-2 {
+  width: 400px; height: 400px;
+  background: var(--accent);
+  bottom: -100px; left: -80px;
+  animation-delay: 3.5s;
+}
+@keyframes blobPulse {
+  0%,100% { transform: scale(1); }
+  50%      { transform: scale(1.15); }
+}
+ 
+.welcome-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 480px;
+  padding: 2rem;
+  text-align: center;
+  animation: fadeIn .6s ease;
+}
+ 
+.att-logo {
+  font-family: var(--font-head);
+  font-size: 5rem;
+  font-weight: 800;
+  letter-spacing: -.04em;
+  background: linear-gradient(135deg, #fff 30%, var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+  margin-bottom: .4rem;
+}
+ 
+.att-motto {
+  font-size: 1rem;
+  color: var(--muted);
+  font-style: italic;
+  margin-bottom: 2.5rem;
+  letter-spacing: .05em;
+}
+ 
+.welcome-card {
+  background: rgba(20,23,32,.85);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2.2rem 2.4rem;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 8px 60px rgba(0,0,0,.5);
+}
+ 
+/* ============================================================
+   PAGE 2 – LOGIN
+   ============================================================ */
+#page-login {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+ 
+.login-wrap {
+  width: 100%;
+  max-width: 420px;
+  padding: 2rem;
+  animation: fadeIn .5s ease;
+}
+ 
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--muted);
+  font-size: .85rem;
+  cursor: pointer;
+  margin-bottom: 1.5rem;
+  transition: color var(--transition);
+}
+.back-link:hover { color: var(--accent); }
+ 
+.login-header { margin-bottom: 2rem; }
+.login-header h2 {
+  font-size: 1.9rem;
+  font-weight: 800;
+  margin-bottom: .25rem;
+}
+.login-header p { color: var(--muted); font-size: .9rem; }
+ 
+/* ============================================================
+   PAGE 3 – DASHBOARD (sidebar layout)
+   ============================================================ */
+#page-dashboard {
+  flex-direction: row;
+}
+ 
+/* Sidebar */
+.sidebar {
+  width: 240px;
+  min-width: 240px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 0;
+  min-height: 100vh;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+ 
+.sidebar-logo {
+  font-family: var(--font-head);
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #fff;
+  padding: 0 1.5rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.2rem;
+  letter-spacing: -.03em;
+}
+.sidebar-logo span { color: var(--accent); }
+ 
+.sidebar-nav { flex: 1; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .75rem 1.5rem;
+  font-size: .92rem;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all var(--transition);
+  border-left: 3px solid transparent;
+}
+.nav-item:hover { color: var(--text); background: rgba(255,255,255,.04); }
+.nav-item.active {
+  color: var(--accent);
+  background: rgba(79,142,247,.1);
+  border-left-color: var(--accent);
+}
+.nav-item .icon { font-size: 1.1rem; }
+ 
+.sidebar-admin {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border);
+}
+.admin-chip {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: .45rem .9rem;
+  font-size: .8rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.admin-chip .dot { width: 7px; height: 7px; background: var(--success); border-radius: 50%; }
+ 
+/* Main content */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+ 
+/* Top bar */
+.topbar {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.topbar h1 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  flex: 1;
+}
+.search-wrap {
+  position: relative;
+  width: 240px;
+}
+.search-wrap input {
+  padding-left: 2.4rem;
+  background: var(--bg3);
+  font-size: .88rem;
+}
+.search-icon {
+  position: absolute;
+  left: .75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 1rem;
+  pointer-events: none;
+}
+ 
+.content-body {
+  padding: 2rem;
+  flex: 1;
+}
+ 
+/* Stats */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+}
+.stat-card .stat-label { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.stat-card .stat-value { font-family: var(--font-head); font-size: 1.6rem; font-weight: 700; }
+ 
+/* ============================================================
+   PAGE 4 – TIMETABLE SETUP
+   ============================================================ */
+#page-setup {
+  flex-direction: column;
+}
+ 
+.page-fullwidth {
+  padding: 2rem;
+  max-width: 900px;
+  margin: 0 auto;
+  width: 100%;
+  animation: fadeIn .4s ease;
+}
+ 
+.page-header {
+  margin-bottom: 2rem;
+}
+.page-header h2 {
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: .3rem;
+}
+.page-header p { color: var(--muted); }
+ 
+/* Timing preview */
+.timing-preview {
+  background: var(--bg3);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 1rem 1.4rem;
+  margin-top: 1.5rem;
+  display: none;
+}
+.timing-preview.show { display: block; }
+.timing-preview .preview-title {
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--accent);
+  margin-bottom: .6rem;
+}
+.timing-preview .preview-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: .9rem;
+  margin-bottom: .35rem;
+  color: var(--text);
+}
+.timing-preview .preview-row span:last-child { color: var(--accent); font-weight: 600; }
+ 
+/* ============================================================
+   PAGE 5 – SUBJECT DETAILS
+   ============================================================ */
+#page-subjects {
+  flex-direction: column;
+}
+ 
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+@media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+ 
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+.toggle-row label { margin: 0; cursor: pointer; }
+ 
+/* Custom checkbox */
+.toggle-check {
+  appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 5px;
+  border: 2px solid var(--border);
+  background: var(--bg3);
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  transition: all var(--transition);
+}
+.toggle-check:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.toggle-check:checked::after {
+  content: '✓';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: .75rem;
+}
+ 
+/* ============================================================
+   PAGE 6 – TIMETABLE DISPLAY
+   ============================================================ */
+#page-timetable {
+  flex-direction: column;
+}
+ 
+.timetable-header {
+  text-align: center;
+  padding: 2rem 2rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.timetable-header .institution {
+  font-size: .9rem;
+  color: var(--muted);
+  margin-bottom: .3rem;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+.timetable-header h2 {
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: .5rem;
+}
+ 
+.timetable-actions {
+  display: flex;
+  gap: .75rem;
+  justify-content: center;
+  padding: 1rem;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+ 
+.timetable-body {
+  padding: 1.5rem 2rem;
+  overflow-x: auto;
+}
+ 
+.tt-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-size: .82rem;
+  min-width: 700px;
+}
+ 
+.tt-table th {
+  background: var(--bg3);
+  padding: .65rem .5rem;
+  text-align: center;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: .75rem;
+  letter-spacing: .04em;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+ 
+.tt-table th.day-header {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  width: 80px;
+}
+ 
+.tt-table td {
+  padding: .55rem .45rem;
+  text-align: center;
+  border-radius: 6px;
+  vertical-align: middle;
+  font-size: .78rem;
+  line-height: 1.3;
+  min-width: 80px;
+}
+ 
+.tt-cell-normal {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.tt-cell-lab {
+  background: rgba(79,142,247,.18);
+  border: 1px solid rgba(79,142,247,.35);
+  color: #a8c8ff;
+  font-weight: 600;
+}
+.tt-cell-break {
+  background: rgba(247,169,79,.12);
+  border: 1px solid rgba(247,169,79,.3);
+  color: var(--warn);
+  font-style: italic;
+  font-size: .72rem;
+}
+.tt-cell-lunch {
+  background: rgba(62,207,142,.12);
+  border: 1px solid rgba(62,207,142,.3);
+  color: var(--success);
+  font-style: italic;
+  font-size: .72rem;
+}
+.tt-cell-extra {
+  background: rgba(124,92,252,.18);
+  border: 1px solid rgba(124,92,252,.35);
+  color: #c4aeff;
+}
+ 
+.tt-timing {
+  font-size: .68rem;
+  color: var(--muted);
+  display: block;
+  margin-top: 2px;
+}
+ 
+/* Legend */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  padding: 0 2rem 1.5rem;
+  font-size: .8rem;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+.legend-dot {
+  width: 12px; height: 12px;
+  border-radius: 3px;
+}
+ 
+/* Nav buttons on pages */
+.nav-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+ 
+/* Error / alert */
+.alert {
+  padding: .75rem 1rem;
+  border-radius: var(--radius);
+  font-size: .88rem;
+  margin-bottom: 1.25rem;
+  display: none;
+}
+.alert.show { display: block; }
+.alert-danger { background: rgba(247,95,95,.15); border: 1px solid rgba(247,95,95,.4); color: var(--danger); }
+.alert-success { background: rgba(62,207,142,.12); border: 1px solid rgba(62,207,142,.35); color: var(--success); }
+ 
+/* ============================================================
+   PRINT STYLES
+   ============================================================ */
+@media print {
+  body { background: #fff; color: #000; }
+  .sidebar, .topbar, .timetable-actions, .timetable-header .timetable-actions,
+  #print-btn, #download-btn, .btn, .legend { display: none !important; }
+  .timetable-header { border-bottom: 2px solid #000; }
+  .timetable-header h2 { color: #000; font-size: 1.5rem; }
+  .timetable-header .institution { color: #444; }
+  .tt-table th { background: #e0e7ff; color: #000; }
+  .tt-table th.day-header { background: #4f8ef7; color: #fff; }
+  .tt-table td { background: #f9fafb; border: 1px solid #ddd; color: #000; }
+  .tt-cell-lab { background: #dbeafe; }
+  .tt-cell-break { background: #fef9c3; }
+  .tt-cell-lunch { background: #dcfce7; }
+  .tt-cell-extra { background: #ede9fe; }
+  .tt-timing { color: #666; }
+}
+</style>
+</head>
+<body>
+ 
+<!-- ============================================================
+     PAGE 1 – WELCOME
+     ============================================================ -->
+<div id="page-welcome" class="page active">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="welcome-inner">
+    <div class="att-logo">ATT</div>
+    <div class="att-motto">"Plan Smart, Learn Better"</div>
+    <div class="welcome-card">
+      <div class="section-title"><span class="dot"></span> Get Started</div>
+      <div class="form-group">
+        <label for="institution-name">Institution Name</label>
+        <input type="text" id="institution-name" placeholder="e.g. Sri Venkateswara College of Engineering" />
+      </div>
+      <div id="welcome-alert" class="alert alert-danger">Please enter your institution name.</div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="gotoLogin()">
+        Next — Login &nbsp;→
+      </button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ============================================================
+     PAGE 2 – ADMIN LOGIN
+     ============================================================ -->
+<div id="page-login" class="page">
+  <div class="login-wrap">
+    <span class="back-link" onclick="showPage('page-welcome')">← Back</span>
+    <div class="login-header">
+      <h2>Admin Login</h2>
+      <p>Sign in to manage your timetable</p>
+    </div>
+    <div class="card">
+      <div id="login-alert" class="alert alert-danger"></div>
+      <div class="form-group">
+        <label for="admin-id">Admin ID</label>
+        <input type="text" id="admin-id" placeholder="e.g. ADMIN2024" />
+      </div>
+      <div class="form-group">
+        <label for="admin-pass">Password</label>
+        <input type="password" id="admin-pass" placeholder="••••••••" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:.5rem;" onclick="doLogin()">
+        Sign In
+      </button>
+      <p style="color:var(--muted);font-size:.78rem;margin-top:1rem;text-align:center;">
+        Default: ID = <strong style="color:var(--accent)">ADMIN</strong> &nbsp;|&nbsp; Password = <strong style="color:var(--accent)">1234</strong>
+      </p>
+    </div>
+  </div>
+</div>
+ 
+<!-- ============================================================
+     PAGE 3 – DASHBOARD
+     ============================================================ -->
+<div id="page-dashboard" class="page">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">A<span>TT</span></div>
+    <div class="sidebar-nav">
+      <div class="nav-item active" onclick="dashTab('home')">
+        <span class="icon">🏠</span> Home
+      </div>
+      <div class="nav-item" onclick="dashTab('admin')">
+        <span class="icon">👤</span> Admin Info
+      </div>
+      <div class="nav-item" onclick="dashTab('change')">
+        <span class="icon">🔄</span> Change Data
+      </div>
+    </div>
+    <div class="sidebar-admin">
+      <div class="admin-chip">
+        <span class="dot"></span>
+        <span id="sidebar-admin-label">Admin</span>
+      </div>
+    </div>
+  </nav>
+ 
+  <!-- Main -->
+  <div class="main-content">
+    <div class="topbar">
+      <h1 id="topbar-title">Dashboard</h1>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Search…" oninput="handleSearch(this.value)" />
+      </div>
+    </div>
+ 
+    <div class="content-body">
+      <!-- HOME TAB -->
+      <div id="dash-home">
+        <div class="stat-grid" id="stat-grid"></div>
+ 
+        <div class="card">
+          <div class="section-title"><span class="dot"></span> College Schedule Settings</div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="d-workdays-week">Working Days per Week</label>
+              <input type="number" id="d-workdays-week" min="1" max="7" placeholder="5" value="5" />
+            </div>
+            <div class="form-group">
+              <label for="d-workdays-sem">Working Days per Semester</label>
+              <input type="number" id="d-workdays-sem" min="1" placeholder="90" value="90" />
+            </div>
+            <div class="form-group">
+              <label for="d-start-time">College Start Time</label>
+              <input type="time" id="d-start-time" value="09:00" />
+            </div>
+            <div class="form-group">
+              <label for="d-end-time">College End Time</label>
+              <input type="time" id="d-end-time" value="16:30" />
+            </div>
+          </div>
+          <div id="dash-alert" class="alert alert-danger"></div>
+          <button class="btn btn-primary" onclick="gotoSetup()">Make a Timetable →</button>
+        </div>
+      </div>
+ 
+      <!-- ADMIN TAB -->
+      <div id="dash-admin" class="hidden">
+        <div class="card">
+          <div class="section-title"><span class="dot"></span> Admin Information</div>
+          <p style="color:var(--muted);margin-bottom:1rem;font-size:.9rem;">Your stored credentials</p>
+          <div class="form-group">
+            <label>Admin ID</label>
+            <input type="text" id="view-admin-id" readonly style="opacity:.7" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="view-admin-pass" readonly style="opacity:.7" />
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="showAdminPass()">Show / Hide Password</button>
+        </div>
+      </div>
+ 
+      <!-- CHANGE DATA TAB -->
+      <div id="dash-change" class="hidden">
+        <div class="card">
+          <div class="section-title"><span class="dot"></span> Change Admin Credentials</div>
+          <div id="change-alert" class="alert"></div>
+          <div class="form-group">
+            <label for="new-admin-id">New Admin ID</label>
+            <input type="text" id="new-admin-id" placeholder="New ID" />
+          </div>
+          <div class="form-group">
+            <label for="new-admin-pass">New Password</label>
+            <input type="password" id="new-admin-pass" placeholder="New Password" />
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="changeCredentials()">Update Credentials</button>
+          &nbsp;
+          <button class="btn btn-danger btn-sm" onclick="clearAll()">Clear All Data</button>
+        </div>
+      </div>
+    </div><!-- /content-body -->
+  </div><!-- /main-content -->
+</div>
+ 
+<!-- ============================================================
+     PAGE 4 – TIMETABLE SETUP
+     ============================================================ -->
+<div id="page-setup" class="page">
+  <div class="topbar">
+    <h1>Timetable Setup</h1>
+    <button class="btn btn-outline btn-sm" onclick="showPage('page-dashboard')">← Dashboard</button>
+  </div>
+  <div class="page-fullwidth">
+    <div class="page-header">
+      <h2>Setup &amp; Timing</h2>
+      <p>Define periods, breaks, and the system calculates timings automatically.</p>
+    </div>
+ 
+    <div id="setup-alert" class="alert alert-danger"></div>
+ 
+    <div class="card" style="margin-bottom:1.5rem;">
+      <div class="section-title"><span class="dot"></span> Period &amp; Subject Info</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="s-periods">Number of Periods per Day</label>
+          <input type="number" id="s-periods" min="1" max="12" placeholder="6" value="6" oninput="recalcTiming()" />
+        </div>
+        <div class="form-group">
+          <label for="s-subjects">Total Number of Subjects</label>
+          <input type="number" id="s-subjects" min="1" max="20" placeholder="6" value="6" />
+        </div>
+        <div class="form-group">
+          <label for="s-it-classes">Number of IT Classes per Year</label>
+          <input type="number" id="s-it-classes" min="0" placeholder="2" value="2" />
+        </div>
+      </div>
+    </div>
+ 
+    <div class="card">
+      <div class="section-title"><span class="dot"></span> Break Configuration</div>
+      <p style="color:var(--muted);font-size:.87rem;margin-bottom:1.25rem;">
+        Breaks are auto-placed evenly. You only need to specify name and duration.
+      </p>
+      <div class="form-group" style="max-width:200px;">
+        <label for="s-num-breaks">Number of Breaks</label>
+        <input type="number" id="s-num-breaks" min="0" max="6" value="2" oninput="renderBreaks()" />
+      </div>
+      <div id="breaks-container"></div>
+ 
+      <!-- Auto-calculated timing preview -->
+      <div class="timing-preview" id="timing-preview">
+        <div class="preview-title">⚡ Auto-Calculated Timing</div>
+        <div id="timing-lines"></div>
+      </div>
+    </div>
+ 
+    <div class="nav-buttons">
+      <button class="btn btn-outline" onclick="showPage('page-dashboard')">← Back</button>
+      <button class="btn btn-primary" onclick="gotoSubjects()">Next: Subject Details →</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ============================================================
+     PAGE 5 – SUBJECT DETAILS
+     ============================================================ -->
+<div id="page-subjects" class="page">
+  <div class="topbar">
+    <h1>Subject Details</h1>
+    <button class="btn btn-outline btn-sm" onclick="showPage('page-setup')">← Setup</button>
+  </div>
+  <div class="page-fullwidth">
+    <div class="page-header">
+      <h2>Subjects, Labs &amp; Activities</h2>
+      <p>Define each subject's details. Lab hours are fixed and won't change automatically.</p>
+    </div>
+    <div id="subjects-alert" class="alert alert-danger"></div>
+    <div id="subjects-container"></div>
+ 
+    <!-- Extra-curricular -->
+    <div class="card" style="margin-top:1.5rem;">
+      <div class="section-title"><span class="dot"></span> Extra-Curricular Activities</div>
+      <div class="form-group" style="max-width:220px;">
+        <label for="num-activities">Number of Activities</label>
+        <input type="number" id="num-activities" min="0" max="10" value="0" oninput="renderActivities()" />
+      </div>
+      <div id="activities-container"></div>
+    </div>
+ 
+    <div class="nav-buttons">
+      <button class="btn btn-outline" onclick="showPage('page-setup')">← Back</button>
+      <button class="btn btn-primary" onclick="generateTimetable()">Generate Timetable →</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ============================================================
+     PAGE 6 – TIMETABLE DISPLAY
+     ============================================================ -->
+<div id="page-timetable" class="page">
+  <div class="timetable-header">
+    <div class="institution" id="tt-institution-name"></div>
+    <h2>IT Department Timetable</h2>
+    <div id="tt-meta" style="color:var(--muted);font-size:.85rem;margin-top:.4rem;"></div>
+  </div>
+  <div class="timetable-actions">
+    <button class="btn btn-outline btn-sm" onclick="showPage('page-subjects')">← Back to Edit</button>
+    <button id="print-btn" class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Print</button>
+    <button id="download-btn" class="btn btn-success btn-sm" onclick="downloadTimetable()">⬇️ Download HTML</button>
+  </div>
+  <div class="timetable-body">
+    <div id="timetable-output"></div>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--bg3);border:1px solid var(--border)"></div> Regular</div>
+    <div class="legend-item"><div class="legend-dot" style="background:rgba(79,142,247,.3)"></div> Lab</div>
+    <div class="legend-item"><div class="legend-dot" style="background:rgba(247,169,79,.25)"></div> Tea Break</div>
+    <div class="legend-item"><div class="legend-dot" style="background:rgba(62,207,142,.2)"></div> Lunch</div>
+    <div class="legend-item"><div class="legend-dot" style="background:rgba(124,92,252,.25)"></div> Extra-Curricular</div>
+  </div>
+</div>
+ 
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+/* ============================================================
+   STATE — all app data lives here
+   ============================================================ */
+const APP = {
+  institution: '',
+  adminId:     'ADMIN',
+  adminPass:   '1234',
+  // Dashboard
+  workDaysWeek: 5,
+  workDaysSem:  90,
+  startTime:    '09:00',
+  endTime:      '16:30',
+  // Setup
+  periodsPerDay:  6,
+  totalSubjects:  6,
+  itClasses:      2,
+  breaks:         [], // [{name, duration}]
+  // Computed
+  periodDuration: 0,
+  schedule:       [], // [{type:'period'|'break', start, end, label}]
+  // Subjects
+  subjects:    [], // [{name, hours, isLab, labPeriods}]
+  activities:  [], // [{name, periods, continuous}]
+  // Generated timetable
+  timetable:   []  // rows by day
+};
+ 
+/* ============================================================
+   PAGE NAVIGATION
+   ============================================================ */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active');
+  });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+ 
+/* ============================================================
+   PAGE 1 – WELCOME
+   ============================================================ */
+function gotoLogin() {
+  const name = document.getElementById('institution-name').value.trim();
+  const alert = document.getElementById('welcome-alert');
+  if (!name) { alert.classList.add('show'); return; }
+  alert.classList.remove('show');
+  APP.institution = name;
+  loadCredentials();
+  showPage('page-login');
+}
+ 
+/* ============================================================
+   PAGE 2 – LOGIN
+   ============================================================ */
+function loadCredentials() {
+  APP.adminId   = localStorage.getItem('att_admin_id')   || 'ADMIN';
+  APP.adminPass = localStorage.getItem('att_admin_pass') || '1234';
+}
+ 
+function doLogin() {
+  const id   = document.getElementById('admin-id').value.trim();
+  const pass = document.getElementById('admin-pass').value;
+  const alert = document.getElementById('login-alert');
+ 
+  if (!id || !pass) {
+    alert.textContent = 'Please enter both Admin ID and Password.';
+    alert.classList.add('show'); return;
+  }
+  if (id !== APP.adminId || pass !== APP.adminPass) {
+    alert.textContent = 'Invalid credentials. Try ADMIN / 1234.';
+    alert.classList.add('show'); return;
+  }
+  alert.classList.remove('show');
+  sessionStorage.setItem('att_logged_in', '1');
+  initDashboard();
+  showPage('page-dashboard');
+}
+ 
+/* ============================================================
+   PAGE 3 – DASHBOARD
+   ============================================================ */
+function initDashboard() {
+  document.getElementById('sidebar-admin-label').textContent = APP.adminId;
+  document.getElementById('view-admin-id').value   = APP.adminId;
+  document.getElementById('view-admin-pass').value = APP.adminPass;
+  updateStats();
+  dashTab('home');
+}
+ 
+function dashTab(tab) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('#page-dashboard .nav-item').forEach((n,i) => {
+    const tabs = ['home','admin','change'];
+    if (tabs[i] === tab) n.classList.add('active');
+  });
+  document.getElementById('dash-home').classList.add('hidden');
+  document.getElementById('dash-admin').classList.add('hidden');
+  document.getElementById('dash-change').classList.add('hidden');
+  document.getElementById('dash-' + tab).classList.remove('hidden');
+  const titles = {home:'Dashboard',admin:'Admin Info',change:'Change Data'};
+  document.getElementById('topbar-title').textContent = titles[tab];
+}
+ 
+function updateStats() {
+  const grid = document.getElementById('stat-grid');
+  const rows = [
+    {label:'Institution', value: APP.institution || '—', color: 'var(--accent)'},
+    {label:'Working Days / Week', value: APP.workDaysWeek || '—', color: 'var(--success)'},
+    {label:'Days / Semester', value: APP.workDaysSem || '—', color: 'var(--warn)'},
+    {label:'Admin', value: APP.adminId, color: 'var(--accent2)'}
+  ];
+  grid.innerHTML = rows.map(r => `
+    <div class="stat-card">
+      <span class="stat-label">${r.label}</span>
+      <span class="stat-value" style="color:${r.color};font-size:1.1rem;">${r.value}</span>
+    </div>`).join('');
+}
+ 
+function handleSearch(q) {
+  // Basic demo: highlight nav items
+  q = q.toLowerCase();
+  if (!q) return;
+  if ('admin'.includes(q)) dashTab('admin');
+  else if ('change'.includes(q) || 'data'.includes(q)) dashTab('change');
+  else dashTab('home');
+}
+ 
+function showAdminPass() {
+  const el = document.getElementById('view-admin-pass');
+  el.type = el.type === 'password' ? 'text' : 'password';
+}
+ 
+function changeCredentials() {
+  const id   = document.getElementById('new-admin-id').value.trim();
+  const pass = document.getElementById('new-admin-pass').value;
+  const alert = document.getElementById('change-alert');
+  if (!id || !pass) {
+    alert.className = 'alert alert-danger show';
+    alert.textContent = 'Both fields required.'; return;
+  }
+  localStorage.setItem('att_admin_id', id);
+  localStorage.setItem('att_admin_pass', pass);
+  APP.adminId   = id;
+  APP.adminPass = pass;
+  document.getElementById('view-admin-id').value   = id;
+  document.getElementById('view-admin-pass').value = pass;
+  document.getElementById('sidebar-admin-label').textContent = id;
+  alert.className = 'alert alert-success show';
+  alert.textContent = 'Credentials updated successfully!';
+}
+ 
+function clearAll() {
+  if (!confirm('Clear all stored data?')) return;
+  localStorage.clear(); sessionStorage.clear();
+  location.reload();
+}
+ 
+function gotoSetup() {
+  const w = +document.getElementById('d-workdays-week').value;
+  const s = +document.getElementById('d-workdays-sem').value;
+  const st = document.getElementById('d-start-time').value;
+  const en = document.getElementById('d-end-time').value;
+  const alert = document.getElementById('dash-alert');
+ 
+  if (!w||!s||!st||!en) {
+    alert.textContent = 'Please fill all fields.';
+    alert.classList.add('show'); return;
+  }
+  if (toMins(en) <= toMins(st)) {
+    alert.textContent = 'End time must be after start time.';
+    alert.classList.add('show'); return;
+  }
+  alert.classList.remove('show');
+  APP.workDaysWeek = w;
+  APP.workDaysSem  = s;
+  APP.startTime    = st;
+  APP.endTime      = en;
+ 
+  // Pre-fill setup inputs
+  document.getElementById('s-periods').value = APP.periodsPerDay;
+  document.getElementById('s-subjects').value = APP.totalSubjects;
+  document.getElementById('s-num-breaks').value = 2;
+  renderBreaks();
+  showPage('page-setup');
+}
+ 
+/* ============================================================
+   TIME HELPERS
+   ============================================================ */
+function toMins(t) {
+  const [h,m] = t.split(':').map(Number);
+  return h*60+m;
+}
+function toStr(mins) {
+  const h = Math.floor(mins/60);
+  const m = mins%60;
+  const ampm = h<12 ? 'AM':'PM';
+  const hd = h > 12 ? h-12 : h===0 ? 12 : h;
+  return `${hd}:${String(m).padStart(2,'0')} ${ampm}`;
+}
+ 
+/* ============================================================
+   PAGE 4 – SETUP
+   ============================================================ */
+function renderBreaks() {
+  const n = +document.getElementById('s-num-breaks').value || 0;
+  const container = document.getElementById('breaks-container');
+ 
+  // Preserve existing values
+  const existing = [];
+  container.querySelectorAll('.sub-card').forEach(c => {
+    existing.push({
+      name: c.querySelector('.break-name').value,
+      dur:  c.querySelector('.break-dur').value
+    });
+  });
+ 
+  container.innerHTML = '';
+  for (let i=0; i<n; i++) {
+    const prev = existing[i] || {name: i===0?'Tea Break':i===1?'Lunch Break':'Break '+(i+1), dur: i===1?45:15};
+    container.innerHTML += `
+      <div class="sub-card">
+        <strong style="font-size:.85rem;color:var(--muted)">Break ${i+1}</strong>
+        <div class="grid-2" style="margin-top:.75rem;">
+          <div class="form-group">
+            <label>Break Name</label>
+            <input class="break-name" type="text" value="${prev.name}" oninput="recalcTiming()" />
+          </div>
+          <div class="form-group">
+            <label>Duration (minutes)</label>
+            <input class="break-dur" type="number" min="5" max="120" value="${prev.dur}" oninput="recalcTiming()" />
+          </div>
+        </div>
+      </div>`;
+  }
+  recalcTiming();
+}
+ 
+function recalcTiming() {
+  const periods = +document.getElementById('s-periods').value || 0;
+  const breakCards = document.querySelectorAll('#breaks-container .sub-card');
+  let totalBreakMins = 0;
+  breakCards.forEach(c => { totalBreakMins += +c.querySelector('.break-dur').value || 0; });
+ 
+  const totalMins = toMins(APP.endTime) - toMins(APP.startTime);
+  const teachMins = totalMins - totalBreakMins;
+  const periodDur = periods > 0 ? Math.floor(teachMins / periods) : 0;
+ 
+  APP.periodDuration = periodDur;
+ 
+  // Build schedule array
+  buildSchedule(periods, breakCards, periodDur);
+  showTimingPreview(totalMins, totalBreakMins, teachMins, periodDur, periods);
+}
+ 
+function buildSchedule(periods, breakCards, periodDur) {
+  // Auto-place breaks evenly between periods
+  const n = breakCards.length;
+  const breaksArr = [];
+  breakCards.forEach(c => {
+    breaksArr.push({
+      name: c.querySelector('.break-name').value || 'Break',
+      duration: +c.querySelector('.break-dur').value || 0
+    });
+  });
+ 
+  APP.breaks = breaksArr;
+  APP.schedule = [];
+ 
+  // Determine break positions (evenly spread)
+  // If 2 breaks and 6 periods → after period 2 and after period 4
+  const breakAfter = [];
+  for (let i=0; i<n; i++) {
+    breakAfter.push(Math.round((i+1) * periods / (n+1)));
+  }
+ 
+  let cur = toMins(APP.startTime);
+  let periodCount = 0;
+  let breakIdx = 0;
+ 
+  for (let p=1; p<=periods; p++) {
+    const start = cur;
+    const end   = cur + periodDur;
+    APP.schedule.push({ type:'period', idx: p, start, end });
+    cur = end;
+    periodCount++;
+ 
+    // Insert break after this period?
+    if (breakIdx < n && breakAfter[breakIdx] === p) {
+      const b = breaksArr[breakIdx];
+      APP.schedule.push({ type:'break', name: b.name, duration: b.duration, start: cur, end: cur+b.duration });
+      cur += b.duration;
+      breakIdx++;
+    }
+  }
+  APP.periodsPerDay = periods;
+}
+ 
+function showTimingPreview(total, breaks, teach, pDur, pCount) {
+  const preview = document.getElementById('timing-preview');
+  const lines   = document.getElementById('timing-lines');
+  if (pCount <= 0) { preview.classList.remove('show'); return; }
+  preview.classList.add('show');
+ 
+  let html = '';
+  APP.schedule.forEach(s => {
+    if (s.type === 'period') {
+      html += `<div class="preview-row"><span>Period ${s.idx}</span><span>${toStr(s.start)} – ${toStr(s.end)}</span></div>`;
+    } else {
+      html += `<div class="preview-row"><span>🔔 ${s.name} (${s.duration} min)</span><span>${toStr(s.start)} – ${toStr(s.end)}</span></div>`;
+    }
+  });
+  html += `<hr style="border-color:var(--border);margin:.75rem 0;">`;
+  html += `<div class="preview-row"><span>Period Duration</span><span>${pDur} min</span></div>`;
+  html += `<div class="preview-row"><span>Teaching Time</span><span>${teach} min</span></div>`;
+  html += `<div class="preview-row"><span>Break Time</span><span>${breaks} min</span></div>`;
+  lines.innerHTML = html;
+}
+ 
+function gotoSubjects() {
+  const p = +document.getElementById('s-periods').value;
+  const subj = +document.getElementById('s-subjects').value;
+  const alert = document.getElementById('setup-alert');
+  if (!p||!subj) {
+    alert.textContent='Please fill periods and subjects.';
+    alert.classList.add('show'); return;
+  }
+  alert.classList.remove('show');
+  APP.periodsPerDay = p;
+  APP.totalSubjects = subj;
+  APP.itClasses     = +document.getElementById('s-it-classes').value || 0;
+  recalcTiming();
+  renderSubjects();
+  showPage('page-subjects');
+}
+ 
+/* ============================================================
+   PAGE 5 – SUBJECTS
+   ============================================================ */
+function renderSubjects() {
+  const container = document.getElementById('subjects-container');
+  // Preserve old values if they exist
+  const old = APP.subjects.length ? APP.subjects : [];
+  container.innerHTML = '';
+ 
+  for (let i=0; i<APP.totalSubjects; i++) {
+    const prev = old[i] || { name:'', hours:45, isLab:false, labPeriods:4 };
+    container.innerHTML += `
+      <div class="card sub-card" style="margin-bottom:1rem;" id="subj-card-${i}">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;">
+          <strong class="section-title" style="margin:0;font-size:.95rem;"><span class="dot"></span>Subject ${i+1}</strong>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Subject Name</label>
+            <input class="subj-name" type="text" value="${prev.name}" placeholder="e.g. Data Structures" />
+          </div>
+          <div class="form-group">
+            <label>Hours per Semester (fixed)</label>
+            <input class="subj-hours" type="number" min="1" value="${prev.hours}" placeholder="45"
+              title="This value is fixed and won't auto-change." />
+          </div>
+        </div>
+        <div class="toggle-row">
+          <input type="checkbox" class="toggle-check subj-islab" id="islab-${i}"
+            ${prev.isLab ? 'checked' : ''} onchange="toggleLabFields(${i})" />
+          <label for="islab-${i}" style="text-transform:none;font-size:.9rem;font-weight:500;color:var(--text);">
+            This is a Lab subject
+          </label>
+        </div>
+        <div class="subj-lab-fields" id="subj-lab-${i}" style="${prev.isLab?'':'display:none'}">
+          <div style="max-width:220px;">
+            <div class="form-group">
+              <label>Lab Periods per Week</label>
+              <input class="subj-lab-periods" type="number" min="2" max="6" value="${prev.labPeriods}" placeholder="4" />
+            </div>
+          </div>
+          <p style="color:var(--muted);font-size:.8rem;margin-top:-.5rem;">
+            ⚠️ Lab sessions will be allocated as continuous periods (e.g. 3–4 or 4–5).
+          </p>
+        </div>
+      </div>`;
+  }
+  renderActivities();
+}
+ 
+function toggleLabFields(i) {
+  const isLab = document.getElementById('islab-'+i).checked;
+  const fields = document.getElementById('subj-lab-'+i);
+  fields.style.display = isLab ? '' : 'none';
+}
+ 
+function renderActivities() {
+  const n = +document.getElementById('num-activities').value || 0;
+  const container = document.getElementById('activities-container');
+  const old = APP.activities.length ? APP.activities : [];
+  container.innerHTML = '';
+  for (let i=0; i<n; i++) {
+    const prev = old[i] || {name:'', periods:1, continuous:false};
+    container.innerHTML += `
+      <div class="sub-card" id="act-card-${i}">
+        <strong style="font-size:.85rem;color:var(--muted)">Activity ${i+1}</strong>
+        <div class="grid-2" style="margin-top:.75rem;">
+          <div class="form-group">
+            <label>Activity Name</label>
+            <input class="act-name" type="text" value="${prev.name}" placeholder="e.g. Sports, NSS" />
+          </div>
+          <div class="form-group">
+            <label>Periods per Week</label>
+            <input class="act-periods" type="number" min="1" max="6" value="${prev.periods}" />
+          </div>
+        </div>
+        <div class="toggle-row">
+          <input type="checkbox" class="toggle-check act-cont" id="act-cont-${i}" ${prev.continuous?'checked':''} />
+          <label for="act-cont-${i}" style="text-transform:none;font-size:.9rem;color:var(--text);">
+            Requires continuous periods
+          </label>
+        </div>
+      </div>`;
+  }
+}
+ 
+function collectSubjects() {
+  const cards = document.querySelectorAll('#subjects-container .card');
+  APP.subjects = Array.from(cards).map(c => ({
+    name:       c.querySelector('.subj-name').value.trim() || `Subject`,
+    hours:      +c.querySelector('.subj-hours').value || 45,
+    isLab:      c.querySelector('.subj-islab').checked,
+    labPeriods: +c.querySelector('.subj-lab-periods')?.value || 4
+  }));
+ 
+  const actCards = document.querySelectorAll('#activities-container .sub-card');
+  APP.activities = Array.from(actCards).map(c => ({
+    name:       c.querySelector('.act-name').value.trim() || 'Activity',
+    periods:    +c.querySelector('.act-periods').value || 1,
+    continuous: c.querySelector('.act-cont').checked
+  }));
+}
+ 
+/* ============================================================
+   PAGE 6 – TIMETABLE GENERATION
+   ============================================================ */
+function generateTimetable() {
+  collectSubjects();
+  const alert = document.getElementById('subjects-alert');
+  const unnamed = APP.subjects.filter(s => !s.name);
+  if (unnamed.length) {
+    alert.textContent = 'Please name all subjects.';
+    alert.classList.add('show'); return;
+  }
+  alert.classList.remove('show');
+ 
+  buildTimetable();
+  renderTimetablePage();
+  showPage('page-timetable');
+}
+ 
+/* --- Core timetable algorithm --- */
+function buildTimetable() {
+  const days     = APP.workDaysWeek;
+  const schedule = APP.schedule; // [{type,idx,start,end,name}]
+  const periods  = APP.periodsPerDay;
+ 
+  // Build period slot list per day (only period slots, breaks are static)
+  const periodSlots = schedule.filter(s => s.type === 'period').length;
+ 
+  // Weekly period slots
+  const totalWeekSlots = periodSlots * days;
+ 
+  // Build subject pool (how many periods per week each subject gets)
+  // Based on hours per semester / total working days * workdays per week
+  const subjectPool = [];
+ 
+  APP.subjects.forEach((s, si) => {
+    // Hours per semester → periods per week (approx)
+    const ppw = s.isLab
+      ? s.labPeriods
+      : Math.max(1, Math.round((s.hours / APP.workDaysSem) * APP.workDaysWeek));
+ 
+    subjectPool.push({
+      idx: si,
+      name: s.name,
+      isLab: s.isLab,
+      labPeriods: s.labPeriods,
+      ppw,
+      remaining: ppw
+    });
+  });
+ 
+  APP.activities.forEach((a, ai) => {
+    subjectPool.push({
+      idx: 'act'+ai,
+      name: a.name,
+      isActivity: true,
+      continuous: a.continuous,
+      ppw: a.periods,
+      remaining: a.periods
+    });
+  });
+ 
+  // Create day x slot grid
+  const DAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const grid = []; // grid[day][periodSlot] = {label, type}
+ 
+  for (let d=0; d<days; d++) {
+    grid[d] = [];
+    for (let p=0; p<periodSlots; p++) {
+      grid[d][p] = null;
+    }
+  }
+ 
+  // Place lab subjects first (continuous blocks)
+  subjectPool.filter(s => s.isLab).forEach(s => {
+    const needed = s.labPeriods;
+    let placed = 0;
+    // Try each day
+    for (let d=0; d<days && placed < s.remaining; d++) {
+      // Find a run of `needed` consecutive free slots
+      for (let p=0; p<=periodSlots-needed; p++) {
+        let free = true;
+        for (let k=0; k<needed; k++) {
+          if (grid[d][p+k] !== null) { free = false; break; }
+        }
+        if (free) {
+          for (let k=0; k<needed; k++) {
+            grid[d][p+k] = { label: s.name, type:'lab' };
+          }
+          placed += needed;
+          s.remaining -= needed;
+          break;
+        }
+      }
+    }
+  });
+ 
+  // Place continuous activities
+  subjectPool.filter(s => s.isActivity && s.continuous).forEach(s => {
+    const needed = s.ppw;
+    for (let d=0; d<days && s.remaining>0; d++) {
+      for (let p=0; p<=periodSlots-needed; p++) {
+        let free = true;
+        for (let k=0; k<needed; k++) {
+          if (grid[d][p+k] !== null) { free = false; break; }
+        }
+        if (free) {
+          for (let k=0; k<needed; k++) {
+            grid[d][p+k] = { label: s.name, type:'activity' };
+          }
+          s.remaining -= needed;
+          break;
+        }
+      }
+    }
+  });
+ 
+  // Fill remaining subjects + activities round-robin
+  const remaining = subjectPool.filter(s => s.remaining > 0);
+  let ri = 0;
+ 
+  for (let d=0; d<days; d++) {
+    for (let p=0; p<periodSlots; p++) {
+      if (grid[d][p] !== null) continue;
+      if (remaining.length === 0) { grid[d][p] = {label:'Free',type:'free'}; continue; }
+      // Find next subject with remaining count
+      let found = false;
+      for (let attempt=0; attempt<remaining.length; attempt++) {
+        const s = remaining[(ri + attempt) % remaining.length];
+        if (s.remaining > 0) {
+          grid[d][p] = { label: s.name, type: s.isActivity ? 'activity' : 'normal' };
+          s.remaining--;
+          ri = (ri + attempt + 1) % remaining.length;
+          found = true;
+          break;
+        }
+      }
+      if (!found) grid[d][p] = {label:'Free',type:'free'};
+    }
+  }
+ 
+  APP.timetable = { grid, days, periodSlots, schedule, DAY_NAMES };
+}
+ 
+/* --- Render the timetable HTML table --- */
+function renderTimetablePage() {
+  const { grid, days, periodSlots, schedule, DAY_NAMES } = APP.timetable;
+ 
+  document.getElementById('tt-institution-name').textContent = APP.institution;
+  document.getElementById('tt-meta').textContent =
+    `${APP.workDaysWeek} days/week · ${APP.periodsPerDay} periods/day · ` +
+    `${APP.workDaysSem} working days/semester · Period = ${APP.periodDuration} min`;
+ 
+  // Build column headers from schedule
+  let headerCols = '<th class="day-header">Day / Period</th>';
+  schedule.forEach(slot => {
+    if (slot.type === 'period') {
+      headerCols += `<th>
+        Period ${slot.idx}
+        <span class="tt-timing">${toStr(slot.start)}–${toStr(slot.end)}</span>
+      </th>`;
+    } else {
+      // Detect lunch by name
+      const isLunch = slot.name.toLowerCase().includes('lunch');
+      headerCols += `<th class="${isLunch?'tt-cell-lunch':'tt-cell-break'}" style="min-width:70px;">
+        ${slot.name}
+        <span class="tt-timing">${slot.duration} min</span>
+      </th>`;
+    }
+  });
+ 
+  // Build rows
+  let rows = '';
+  for (let d=0; d<days; d++) {
+    let cols = `<td style="background:var(--bg3);font-family:var(--font-head);font-weight:600;font-size:.82rem;">${DAY_NAMES[d]}</td>`;
+    let pIdx = 0;
+    schedule.forEach(slot => {
+      if (slot.type === 'break') {
+        const isLunch = slot.name.toLowerCase().includes('lunch');
+        cols += `<td class="${isLunch?'tt-cell-lunch':'tt-cell-break'}">
+          ${slot.name}<span class="tt-timing">${toStr(slot.start)}–${toStr(slot.end)}</span>
+        </td>`;
+      } else {
+        const cell = grid[d][pIdx] || {label:'—', type:'normal'};
+        let cls = 'tt-cell-normal';
+        if (cell.type==='lab')      cls = 'tt-cell-lab';
+        if (cell.type==='activity') cls = 'tt-cell-extra';
+        if (cell.type==='free')     cls = 'tt-cell-normal';
+        cols += `<td class="${cls}">${cell.label}<span class="tt-timing">${toStr(slot.start)}–${toStr(slot.end)}</span></td>`;
+        pIdx++;
+      }
+    });
+    rows += `<tr>${cols}</tr>`;
+  }
+ 
+  document.getElementById('timetable-output').innerHTML = `
+    <table class="tt-table">
+      <thead><tr>${headerCols}</tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+ 
+/* ============================================================
+   DOWNLOAD TIMETABLE
+   ============================================================ */
+function downloadTimetable() {
+  const inst    = APP.institution;
+  const tableEl = document.getElementById('timetable-output').innerHTML;
+  const metaEl  = document.getElementById('tt-meta').textContent;
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IT Department Timetable – ${inst}</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 24px; background:#fff; color:#111; }
+  h1 { font-size:1.4rem; text-align:center; margin-bottom:.25rem; }
+  .inst { text-align:center; font-size:.85rem; color:#555; margin-bottom:.5rem; text-transform:uppercase; letter-spacing:.08em; }
+  .meta { text-align:center; font-size:.8rem; color:#777; margin-bottom:1.5rem; }
+  table { width:100%; border-collapse:collapse; font-size:.82rem; }
+  th, td { border:1px solid #ccc; padding:.5rem .4rem; text-align:center; vertical-align:middle; }
+  th { background:#e0e7ff; }
+  .day-header { background:#4f8ef7; color:#fff; width:80px; }
+  .tt-cell-lab    { background:#dbeafe; }
+  .tt-cell-break  { background:#fef9c3; }
+  .tt-cell-lunch  { background:#dcfce7; }
+  .tt-cell-extra  { background:#ede9fe; }
+  .tt-timing { display:block; font-size:.68rem; color:#777; margin-top:2px; }
+</style>
+</head>
+<body>
+<p class="inst">${inst}</p>
+<h1>IT Department Timetable</h1>
+<p class="meta">${metaEl}</p>
+${tableEl}
+</body>
+</html>`;
+ 
+  const blob = new Blob([html], {type:'text/html'});
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = 'IT_Timetable.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+ 
+/* ============================================================
+   INIT
+   ============================================================ */
+(function init() {
+  loadCredentials();
+  // Pre-render breaks on setup page for first use
+  // (will be triggered when user navigates there)
+})();
+</script>
+</body>
+</html>
